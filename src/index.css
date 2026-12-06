@@ -58,20 +58,13 @@
   @page {
     margin: 0;
   }
-  html {
+  html, body {
     background: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 8mm 10mm !important;
     height: auto !important;
-    overflow: visible !important;
-  }
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    margin: 0 !important;
-    padding: 12mm !important;
-    height: auto !important;
+    min-height: 0 !important;
     overflow: visible !important;
   }
   .no-print {
@@ -89,10 +82,18 @@
     margin: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
     overflow: visible !important;
   }
-  .print-table-only > :not(.print-table-wrap) {
-    display: none !important;
+  .print-table-only {
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
   .print-table-wrap {
     overflow: visible !important;
