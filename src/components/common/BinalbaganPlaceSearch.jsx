@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, MapPin, Search, X } from "lucide-react";
-import { searchBinalbaganPlaces, searchLocalBinalbaganPlaces } from "../lib/binalbaganPlaces";
+import { searchBinalbaganPlaces, searchLocalBinalbaganPlaces } from "../../lib/binalbaganPlaces";
 
 const BinalbaganPlaceSearch = ({
   value,

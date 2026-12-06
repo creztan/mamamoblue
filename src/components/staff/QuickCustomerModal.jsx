@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, MapPin, UserPlus, X } from "lucide-react";
+import { AlertTriangle, MapPin, ShieldCheck, UserPlus, X } from "lucide-react";
 import { apiFetch } from "../../lib/api";
-import { LocationMap } from "../LocationMap";
-import { BinalbaganPlaceSearch } from "../BinalbaganPlaceSearch";
+import { LocationMap } from "../common/LocationMap";
+import { BinalbaganPlaceSearch } from "../common/BinalbaganPlaceSearch";
 
 const QuickCustomerModal = ({
   open,
@@ -11,8 +11,10 @@ const QuickCustomerModal = ({
 }) => {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [customerType, setCustomerType] = useState("regular");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [includePin, setIncludePin] = useState(true);
   const [locLabel, setLocLabel] = useState("Primary Residence");
   const [barangay, setBarangay] = useState("Brgy. Poblacion");
@@ -32,8 +34,10 @@ const QuickCustomerModal = ({
     if (!open) return;
     setName("");
     setContact("");
+    setEmail("");
     setAddress("");
     setCustomerType("regular");
+    setPrivacyConsent(false);
     setIncludePin(true);
     setLocLabel("Primary Residence");
     setBarangay("Brgy. Poblacion");
@@ -67,11 +71,16 @@ const QuickCustomerModal = ({
   const handleSubmit = async (forceCreate = false) => {
     setError("");
     setDuplicateCustomer(null);
+    if (!privacyConsent) {
+      setError("Please confirm the customer privacy notice before saving.");
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
         name: name.trim(),
         contact_number: contact.trim(),
+        email: email.trim() || null,
         address: address.trim(),
         customer_type: customerType,
         forceCreate
@@ -240,6 +249,18 @@ const QuickCustomerModal = ({
               <option value="walk-in">Walk-in</option>
             </select>
           </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Email <span className="font-normal text-slate-500">(Optional)</span>
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Optional — not required"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+            />
+          </div>
         </div>
 
         <div className="border-t border-slate-100 pt-3 space-y-3">
@@ -353,6 +374,25 @@ const QuickCustomerModal = ({
               </div>
             </div>
           )}
+        </div>
+
+        <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3 text-xs text-slate-700 space-y-2">
+          <div className="flex items-start gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-sky-700 mt-0.5" />
+            <p className="leading-relaxed">
+              <strong className="text-slate-900">Privacy Notice (RA 10173):</strong> Customer details are used solely for order fulfillment, container deposit tracking, and delivery routing. Email is optional.
+            </p>
+          </div>
+          <label className="flex items-start gap-2 pt-0.5 cursor-pointer text-[11px] font-medium text-slate-800">
+            <input
+              type="checkbox"
+              required
+              checked={privacyConsent}
+              onChange={(e) => setPrivacyConsent(e.target.checked)}
+              className="mt-0.5 rounded border-slate-300 text-sky-600"
+            />
+            <span>Customer was informed of this notice and consented to storing their details for orders and delivery.</span>
+          </label>
         </div>
 
         <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">

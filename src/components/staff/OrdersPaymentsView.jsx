@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CreditCard, MapPin, Pencil, Plus, Printer, Trash2, UserPlus, XCircle } from "lucide-react";
 import { apiFetch, formatCurrency, formatDateTime } from "../../lib/api";
-import { ReceiptModal } from "../ReceiptModal";
+import { ReceiptModal } from "../common/ReceiptModal";
 import { QuickCustomerModal } from "./QuickCustomerModal";
 import { QuickLocationPinModal } from "./QuickLocationPinModal";
 const OrdersPaymentsView = ({ initialCustomerId = null }) => {
@@ -30,6 +30,8 @@ const OrdersPaymentsView = ({ initialCustomerId = null }) => {
   const [orderItems, setOrderItems] = useState([]);
   const [selectedProdId, setSelectedProdId] = useState("");
   const [itemQty, setItemQty] = useState("1");
+  const [containerOption, setContainerOption] = useState("none");
+  const [containerQty, setContainerQty] = useState("1");
   const [payOrder, setPayOrder] = useState(null);
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState("Cash");
@@ -104,6 +106,20 @@ const OrdersPaymentsView = ({ initialCustomerId = null }) => {
     setError("");
     setSuccess("");
     try {
+      const itemsPayload = orderItems.map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
+      if (containerOption !== "none" && Number(containerQty) > 0) {
+        const containerProd = products.find(
+          (p) => p.category === "Water Container" || /container|gallon/i.test(p.name)
+        );
+        if (containerProd) {
+          itemsPayload.push({
+            product_id: containerProd.id,
+            quantity: Number(containerQty),
+            is_container_record: true,
+            container_action: containerOption
+          });
+        }
+      }
       const res = await apiFetch("/api/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -112,12 +128,14 @@ const OrdersPaymentsView = ({ initialCustomerId = null }) => {
           delivery_location_id: orderType === "Delivery" ? String(locationId) : null,
           requested_datetime: requestedDatetime,
           notes,
-          items: orderItems.map((i) => ({ product_id: i.product_id, quantity: i.quantity }))
+          items: itemsPayload
         })
       });
       setSuccess(`Created order ${res.order.order_no}.`);
       setShowNewOrder(false);
       setOrderItems([]);
+      setContainerOption("none");
+      setContainerQty("1");
       setNotes("");
       loadAll();
     } catch (err) {
@@ -445,10 +463,46 @@ const OrdersPaymentsView = ({ initialCustomerId = null }) => {
                     </div>
                   </div>)}
                 <div className="flex justify-between py-2.5 font-bold text-slate-900">
-                  <span>Order Total</span>
+                  <span>Order Subtotal</span>
                   <span className="font-mono">{formatCurrency(orderTotal)}</span>
                 </div>
               </div>}
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+              <div className="text-xs font-semibold text-slate-800">
+                Container Tracking & Deposit (Easy Inventory)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    Container Status / Action
+                  </label>
+                  <select
+                    value={containerOption}
+                    onChange={(e) => setContainerOption(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                  >
+                    <option value="none">No container change / Standard refill</option>
+                    <option value="borrowed">Borrow Station Container(s) (Open)</option>
+                    <option value="customer_owned">Customer-Owned Container Drop-off</option>
+                  </select>
+                </div>
+                {containerOption !== "none" && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                      Container Quantity
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={containerQty}
+                      onChange={(e) => setContainerQty(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           <div>

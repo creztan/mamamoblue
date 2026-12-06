@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Compass, Edit2, MapPin, Navigation, Package, Phone, Printer, RefreshCw, Route, Truck } from "lucide-react";
 import { apiFetch, formatCurrency, formatDateTime } from "../../lib/api";
 import { formatDistance, optimizeDeliveryRoute } from "../../lib/routeOptimizer";
-import { LocationMap } from "../LocationMap";
+import { LocationMap } from "../common/LocationMap";
 
 const AVAILABILITY_OPTIONS = [
   { value: "Available", dotClass: "bg-emerald-500", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200", activeBtnClass: "bg-emerald-600 text-white border-emerald-600" },
@@ -230,8 +230,8 @@ const DriverDeliveriesView = ({ user, onOpenDeliveryReference, onUserUpdated }) 
     }
     return {
       name: station?.name || "Aqua Fabz Station",
-      lat: Number(station?.lat || 10.1935),
-      lng: Number(station?.lng || 122.8586)
+      lat: Number(station?.lat || 10.176861),
+      lng: Number(station?.lng || 122.858419)
     };
   }, [originDeliveryId, deliveries, station]);
 
@@ -1029,8 +1029,8 @@ const DriverDeliveriesView = ({ user, onOpenDeliveryReference, onUserUpdated }) 
                 </div>
 
                 <LocationMap
-                  centerLat={selectedDelivery.lat || station?.lat || 10.1935}
-                  centerLng={selectedDelivery.lng || station?.lng || 122.8586}
+                  centerLat={selectedDelivery.lat || station?.lat || 10.176861}
+                  centerLng={selectedDelivery.lng || station?.lng || 122.858419}
                   zoom={15}
                   pins={mapPins}
                   routes={mapRoutes}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Ban, Edit3, Plus, Printer, Trash2, UserPlus } from "lucide-react";
 import { apiFetch, formatCurrency, formatDateTime } from "../../lib/api";
-import { ReceiptModal } from "../ReceiptModal";
+import { ReceiptModal } from "../common/ReceiptModal";
 import { QuickCustomerModal } from "./QuickCustomerModal";
 const SalesPOS = ({ initialCustomerId = null }) => {
   const [products, setProducts] = useState([]);

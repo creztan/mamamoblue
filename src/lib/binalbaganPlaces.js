@@ -106,7 +106,17 @@ const BINALBAGAN_PLACES = [
     category: "Barangay",
     lat: 10.176861,
     lng: 122.858419,
-    keywords: "enclaro aguisan south binalbagan"
+    keywords: "enclaro aguisan south binalbagan crossing pag asa"
+  },
+  {
+    id: "bin-crossing-pag-asa",
+    name: "Crossing Pag Asa, Brgy. Enclaro",
+    barangay: "Brgy. Enclaro",
+    address: "Crossing Pag Asa, Brgy. Enclaro, Binalbagan, Negros Occidental",
+    category: "Landmark",
+    lat: 10.176861,
+    lng: 122.858419,
+    keywords: "crossing pag asa pag-asa enclaro aqua fabz station"
   },
   {
     id: "bin-san-vicente",
@@ -196,7 +206,7 @@ const BINALBAGAN_PLACES = [
     category: "Street",
     lat: 10.1935,
     lng: 122.8586,
-    keywords: "rizal street st poblacion aqua fabz station"
+    keywords: "rizal street st poblacion"
   },
   {
     id: "bin-municipal-hall",

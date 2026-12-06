@@ -59,9 +59,10 @@ const StaffManagement = () => {
   const openEdit = (acc) => {
     const vType = acc.vehicle_type || "Tricycle";
     const isPreset = VEHICLE_PRESETS.includes(vType);
+    const hasInternalDriverUsername = acc.role === "Driver" && String(acc.username || "").startsWith("drv_");
     setEditing(acc);
     setName(acc.name);
-    setUsername(acc.username);
+    setUsername(hasInternalDriverUsername ? "" : acc.username || "");
     setPassword("");
     setRole(acc.role === "Driver" ? "Driver" : "Staff");
     setAvailability(acc.availability || "Available");
@@ -73,6 +74,8 @@ const StaffManagement = () => {
     setError("");
     setShowForm(true);
   };
+  const needsCredentialsForStaff =
+    role === "Staff" && (!editing || (editing.role === "Driver" && String(editing.username || "").startsWith("drv_")));
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -96,6 +99,15 @@ const StaffManagement = () => {
         setError("Minimum load cannot be higher than maximum load.");
         return;
       }
+    } else if (needsCredentialsForStaff) {
+      if (!username.trim()) {
+        setError("Username is required for Staff accounts.");
+        return;
+      }
+      if (!password || password.length < 6) {
+        setError("Password must be at least 6 characters.");
+        return;
+      }
     }
     try {
       const driverFields =
@@ -115,23 +127,31 @@ const StaffManagement = () => {
             role,
             contact_number: contactNumber,
             ...driverFields,
-            ...password ? { password } : {}
+            ...(role === "Staff" && needsCredentialsForStaff ? { username: username.trim() } : {}),
+            ...(role === "Staff" && password ? { password } : {})
           })
         });
-        setSuccess(`Updated ${role} account "${editing.username}".`);
+        setSuccess(
+          role === "Driver"
+            ? `Updated Driver profile for "${name}".`
+            : `Updated Staff account "${needsCredentialsForStaff ? username.trim() : editing.username}".`
+        );
       } else {
         await apiFetch("/api/staff", {
           method: "POST",
           body: JSON.stringify({
             name,
-            username,
-            password,
             role,
             contact_number: contactNumber,
+            ...(role === "Staff" ? { username: username.trim(), password } : {}),
             ...driverFields
           })
         });
-        setSuccess(`Created ${role} account "${username}".`);
+        setSuccess(
+          role === "Driver"
+            ? `Added Driver "${name}".`
+            : `Created Staff account "${username.trim()}".`
+        );
       }
       setShowForm(false);
       loadAccounts();
@@ -142,6 +162,7 @@ const StaffManagement = () => {
   const toggleStatus = async (acc) => {
     setError("");
     setSuccess("");
+    const displayLabel = acc.role === "Driver" ? acc.name : acc.username;
     try {
       const nextStatus = acc.status === "active" ? "inactive" : "active";
       await apiFetch(`/api/staff/${acc.id}/status`, {
@@ -149,7 +170,7 @@ const StaffManagement = () => {
         body: JSON.stringify({ status: nextStatus })
       });
       setSuccess(
-        nextStatus === "inactive" ? `Deactivated "${acc.username}". Past records are preserved.` : `Reactivated "${acc.username}".`
+        nextStatus === "inactive" ? `Disabled "${displayLabel}". Past records are preserved.` : `Enabled "${displayLabel}".`
       );
       loadAccounts();
     } catch (err) {
@@ -163,7 +184,7 @@ const StaffManagement = () => {
             Staff & Drivers
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Add and manage Staff and Driver accounts. Disabled users cannot log in, and past records stay saved.
+            Add Staff login accounts and Driver profiles. Drivers do not need to log in and use the Quick Delivery Sheet.
           </p>
         </div>
         <button
@@ -172,7 +193,7 @@ const StaffManagement = () => {
     className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-700"
   >
           <Plus className="h-4 w-4" />
-          Add Account
+          Add Staff / Driver
         </button>
       </div>
 
@@ -190,7 +211,11 @@ const StaffManagement = () => {
   >
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900">
-              {editing ? `Edit Account \u2014 ${editing.username}` : "Add Account"}
+              {editing
+                ? `Edit ${editing.role === "Driver" ? "Driver" : "Staff Account"} \u2014 ${editing.name}`
+                : role === "Driver"
+                ? "Add Driver"
+                : "Add Staff Account"}
             </h2>
             <button
     type="button"
@@ -222,35 +247,6 @@ const StaffManagement = () => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Username
-              </label>
-              <input
-    type="text"
-    required
-    disabled={Boolean(editing)}
-    value={username}
-    onChange={(e) => setUsername(e.target.value)}
-    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono text-slate-900 disabled:bg-slate-100"
-    placeholder="unique_username"
-  />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {editing ? "New Password (optional)" : "Temporary Password"}
-              </label>
-              <input
-    type="password"
-    required={!editing}
-    value={password}
-    onChange={(e) => setPassword(e.target.value)}
-    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
-    placeholder="Minimum 6 characters"
-  />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Role
               </label>
               <select
@@ -258,10 +254,41 @@ const StaffManagement = () => {
     onChange={(e) => setRole(e.target.value)}
     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
   >
-                <option value="Staff">Staff</option>
-                <option value="Driver">Driver</option>
+                <option value="Staff">Staff (Has Login)</option>
+                <option value="Driver">Driver (No Login Needed)</option>
               </select>
             </div>
+
+            {role === "Staff" && <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Username
+                </label>
+                <input
+                  type="text"
+                  required={needsCredentialsForStaff}
+                  disabled={!needsCredentialsForStaff}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono text-slate-900 disabled:bg-slate-100"
+                  placeholder="unique_username"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  {needsCredentialsForStaff ? "Temporary Password" : "New Password (optional)"}
+                </label>
+                <input
+                  type="password"
+                  required={needsCredentialsForStaff}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900"
+                  placeholder="Minimum 6 characters"
+                />
+              </div>
+            </>}
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -382,7 +409,7 @@ const StaffManagement = () => {
     type="submit"
     className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700"
   >
-              {editing ? "Save Changes" : "Create Account"}
+              {editing ? "Save Changes" : role === "Driver" ? "Add Driver" : "Create Account"}
             </button>
           </div>
         </form>}
@@ -393,7 +420,7 @@ const StaffManagement = () => {
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Full Name</th>
-                  <th className="px-5 py-3 font-semibold">Username</th>
+                  <th className="px-5 py-3 font-semibold">Username / Access</th>
                   <th className="px-5 py-3 font-semibold">Role</th>
                   <th className="px-5 py-3 font-semibold">Contact</th>
                   <th className="px-5 py-3 font-semibold">Status</th>
@@ -404,7 +431,13 @@ const StaffManagement = () => {
               <tbody className="divide-y divide-slate-100">
                 {accounts.map((acc) => <tr key={acc.id} className="hover:bg-slate-50">
                     <td className="px-5 py-3 font-medium text-slate-900">{acc.name}</td>
-                    <td className="px-5 py-3 font-mono text-slate-700">{acc.username}</td>
+                    <td className="px-5 py-3 font-mono text-slate-700">
+                      {acc.role === "Driver" ? (
+                        <span className="font-sans text-xs text-slate-400">No login</span>
+                      ) : (
+                        acc.username
+                      )}
+                    </td>
                     <td className="px-5 py-3 font-medium text-slate-700">
                       <div className="flex flex-wrap items-center gap-2">
                         <span>{acc.role}</span>

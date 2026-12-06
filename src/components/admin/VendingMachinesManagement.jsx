@@ -12,8 +12,8 @@ import {
   XCircle
 } from "lucide-react";
 import { apiFetch, formatCurrency, formatDate } from "../../lib/api";
-import { LocationMap } from "../LocationMap";
-import { BinalbaganPlaceSearch } from "../BinalbaganPlaceSearch";
+import { LocationMap } from "../common/LocationMap";
+import { BinalbaganPlaceSearch } from "../common/BinalbaganPlaceSearch";
 
 const STATUS_OPTIONS = [
   { value: "operational", label: "Working", shortLabel: "Working" },
@@ -38,9 +38,9 @@ const VendingMachinesManagement = () => {
   const [machines, setMachines] = useState([]);
   const [station, setStation] = useState({
     name: "Aqua Fabz Water Refilling Station",
-    address: "Rizal St., Brgy. Poblacion, Binalbagan, Negros Occidental",
-    lat: 10.1935,
-    lng: 122.8586
+    address: "Crossing Pag Asa, Brgy. Enclaro, Binalbagan, Negros Occidental",
+    lat: 10.176861,
+    lng: 122.858419
   });
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -54,14 +54,14 @@ const VendingMachinesManagement = () => {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [locationName, setLocationName] = useState("");
-  const [barangay, setBarangay] = useState("Brgy. Poblacion");
+  const [barangay, setBarangay] = useState("Brgy. Enclaro");
   const [status, setStatus] = useState("operational");
   const [pricePerLiter, setPricePerLiter] = useState("2.00");
   const [waterCapacity, setWaterCapacity] = useState("500");
   const [currentWaterLevel, setCurrentWaterLevel] = useState("500");
   const [coinCapacity, setCoinCapacity] = useState("5000");
   const [notes, setNotes] = useState("");
-  const [pickedCoords, setPickedCoords] = useState({ lat: 10.1935, lng: 122.8586 });
+  const [pickedCoords, setPickedCoords] = useState({ lat: 10.176861, lng: 122.858419 });
 
   const [geoQuery, setGeoQuery] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
@@ -112,7 +112,7 @@ const VendingMachinesManagement = () => {
     setCode(`VND-BIN-${nextNum}`);
     setName("");
     setLocationName("");
-    setBarangay("Brgy. Poblacion");
+    setBarangay("Brgy. Enclaro");
     setStatus("operational");
     setPricePerLiter("2.00");
     setWaterCapacity("500");
@@ -120,8 +120,8 @@ const VendingMachinesManagement = () => {
     setCoinCapacity("5000");
     setNotes("");
     setPickedCoords({
-      lat: Number((Number(station.lat || 10.1935) + 0.0008).toFixed(6)),
-      lng: Number((Number(station.lng || 122.8586) + 0.0008).toFixed(6))
+      lat: Number((Number(station.lat || 10.176861) + 0.0008).toFixed(6)),
+      lng: Number((Number(station.lng || 122.858419) + 0.0008).toFixed(6))
     });
     setGeoQuery("");
     setGeoStatus("");
@@ -134,7 +134,7 @@ const VendingMachinesManagement = () => {
     setCode(vm.code || "");
     setName(vm.name || "");
     setLocationName(vm.location_name || "");
-    setBarangay(vm.barangay || "Brgy. Poblacion");
+    setBarangay(vm.barangay || "Brgy. Enclaro");
     setStatus(vm.status || "operational");
     setPricePerLiter(String(vm.price_per_liter ?? 2));
     setWaterCapacity(String(vm.water_capacity_liters ?? 500));
@@ -142,8 +142,8 @@ const VendingMachinesManagement = () => {
     setCoinCapacity(String(vm.coin_capacity ?? 5000));
     setNotes(vm.notes || "");
     setPickedCoords({
-      lat: Number(vm.lat ?? station.lat ?? 10.1935),
-      lng: Number(vm.lng ?? station.lng ?? 122.8586)
+      lat: Number(vm.lat ?? station.lat ?? 10.176861),
+      lng: Number(vm.lng ?? station.lng ?? 122.858419)
     });
     setGeoQuery("");
     setGeoStatus("");
@@ -287,8 +287,8 @@ const VendingMachinesManagement = () => {
         label: station.name,
         sublabel: "Main Station",
         address: station.address,
-        lat: Number(station.lat || 10.1935),
-        lng: Number(station.lng || 122.8586),
+        lat: Number(station.lat || 10.176861),
+        lng: Number(station.lng || 122.858419),
         kind: "station"
       }
     ];

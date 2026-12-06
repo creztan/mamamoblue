@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, Droplets, Lock, MapPin, Truck } from "lucide-react";
-import { apiFetch, setToken } from "../lib/api";
-import stationPhoto from "../assets/images/aqua_fabz_3d_station_1795626215366.jpg";
+import { apiFetch, setToken } from "../../lib/api";
+import stationPhoto from "../../assets/images/aqua_fabz_3d_station_1795626215366.jpg";
 const LoginView = ({
   onLoginSuccess,
   onOpenDeliveryPortal,
@@ -142,7 +142,7 @@ const LoginView = ({
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-slate-300">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-sky-400" />
-            <span>Rizal St., Brgy. Poblacion, Binalbagan</span>
+            <span>Crossing Pag Asa, Brgy. Enclaro, Binalbagan</span>
           </div>
           <span className="font-mono">0917-555-0148</span>
         </div>
@@ -170,7 +170,7 @@ const LoginView = ({
             <p className="mt-1.5 text-sm text-slate-600">
               {needsSetup
                 ? "Create the first Admin account to get started."
-                : "Sign in with your Admin, Staff, or Driver account."}
+                : "Sign in with your Admin or Staff account."}
             </p>
           </div>
 
@@ -312,19 +312,19 @@ const LoginView = ({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Quick Delivery Sheet
+                  Delivery Drivers — No Login Needed
                 </h3>
                 <p className="mt-1 text-xs text-slate-600">
-                  Drivers can view the delivery list, nearest-stop order, and customer pins without logging in.
+                  Open the view-only delivery sheet and map for today's deliveries.
                 </p>
               </div>
               <Truck className="h-5 w-5 shrink-0 text-sky-600" />
             </div>
             <button
-    type="button"
-    onClick={onOpenDeliveryPortal}
-    className="mt-3.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
-  >
+              type="button"
+              onClick={onOpenDeliveryPortal}
+              className="mt-3.5 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+            >
               Open Delivery Sheet
             </button>
           </div>

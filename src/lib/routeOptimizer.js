@@ -89,8 +89,8 @@ function twoOptOpenPath(origin, initialOrder) {
 export function optimizeDeliveryRoute({ origin, stops = [] }) {
   const safeOrigin = {
     name: origin?.name || "Aqua Fabz Station",
-    lat: Number.isFinite(Number(origin?.lat)) ? Number(origin.lat) : 10.1935,
-    lng: Number.isFinite(Number(origin?.lng)) ? Number(origin.lng) : 122.8586
+    lat: Number.isFinite(Number(origin?.lat)) ? Number(origin.lat) : 10.176861,
+    lng: Number.isFinite(Number(origin?.lng)) ? Number(origin.lng) : 122.858419
   };
 
   const validStops = (Array.isArray(stops) ? stops : [])

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, ClipboardList, Droplets, Edit2, History, MapPin, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { AlertTriangle, ClipboardList, Droplets, Edit2, History, MapPin, Plus, Search, ShieldCheck, ShoppingCart, Trash2 } from "lucide-react";
 import { apiFetch, formatCurrency, formatDateTime } from "../../lib/api";
 const CustomersView = ({
   onOpenLocationMapping,
@@ -16,8 +16,10 @@ const CustomersView = ({
   const [duplicateCustomer, setDuplicateCustomer] = useState(null);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [customerType, setCustomerType] = useState("regular");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -39,8 +41,10 @@ const CustomersView = ({
     setEditing(null);
     setName("");
     setContact("");
+    setEmail("");
     setAddress("");
     setCustomerType("regular");
+    setPrivacyConsent(false);
     setDuplicateCustomer(null);
     setError("");
     setShowForm(true);
@@ -49,8 +53,10 @@ const CustomersView = ({
     setEditing(c);
     setName(c.name);
     setContact(c.contact_number);
+    setEmail(c.email || "");
     setAddress(c.address);
     setCustomerType(c.customer_type);
+    setPrivacyConsent(true);
     setDuplicateCustomer(null);
     setError("");
     setShowForm(true);
@@ -59,6 +65,10 @@ const CustomersView = ({
     setError("");
     setSuccess("");
     setDuplicateCustomer(null);
+    if (!editing && !privacyConsent) {
+      setError("Please confirm the customer privacy notice before saving.");
+      return;
+    }
     try {
       if (editing) {
         await apiFetch(`/api/customers/${editing.id}`, {
@@ -66,6 +76,7 @@ const CustomersView = ({
           body: JSON.stringify({
             name,
             contact_number: contact,
+            email: email.trim() || null,
             address,
             customer_type: customerType
           })
@@ -77,6 +88,7 @@ const CustomersView = ({
           body: JSON.stringify({
             name,
             contact_number: contact,
+            email: email.trim() || null,
             address,
             customer_type: customerType,
             forceCreate
@@ -257,6 +269,39 @@ const CustomersView = ({
                 <option value="walk-in">Walk-in</option>
               </select>
             </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Email <span className="font-normal text-slate-500">(Optional)</span>
+              </label>
+              <input
+    type="email"
+    value={email}
+    onChange={(e) => setEmail(e.target.value)}
+    placeholder="Optional — not required"
+    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+  />
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3.5 text-xs text-slate-700 space-y-2">
+            <div className="flex items-start gap-2">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-sky-700 mt-0.5" />
+              <p className="leading-relaxed">
+                <strong className="text-slate-900">Privacy Notice (RA 10173):</strong> Customer details are used solely for order fulfillment, container deposit tracking, and delivery routing. Email is optional.
+              </p>
+            </div>
+            {!editing && (
+              <label className="flex items-start gap-2 pt-0.5 cursor-pointer text-[11px] font-medium text-slate-800">
+                <input
+                  type="checkbox"
+                  required
+                  checked={privacyConsent}
+                  onChange={(e) => setPrivacyConsent(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-sky-600"
+                />
+                <span>Customer was informed of this notice and consented to storing their details for orders and delivery.</span>
+              </label>
+            )}
           </div>
 
           <div className="flex justify-end gap-2">

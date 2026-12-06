@@ -3,7 +3,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import esbuild from 'esbuild';
 
-const nodeFiles = ['server.js', 'server/db.js', 'vite.config.js', 'src/lib/api.js'];
+const nodeFiles = ['server.js', 'server/app.js', 'server/db.js', 'vite.config.js', 'src/lib/api.js'];
 
 for (const file of nodeFiles) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });

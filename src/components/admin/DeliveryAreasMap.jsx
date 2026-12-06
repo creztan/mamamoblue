@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Edit2, MapPin, X } from "lucide-react";
 import { apiFetch } from "../../lib/api";
-import { LocationMap } from "../LocationMap";
-import { BinalbaganPlaceSearch } from "../BinalbaganPlaceSearch";
+import { LocationMap } from "../common/LocationMap";
+import { BinalbaganPlaceSearch } from "../common/BinalbaganPlaceSearch";
 
 const DeliveryAreasMap = () => {
   const [data, setData] = useState(null);
@@ -18,8 +18,8 @@ const DeliveryAreasMap = () => {
   const [stationBarangay, setStationBarangay] = useState("");
   const [stationContact, setStationContact] = useState("");
   const [pickedStationCoords, setPickedStationCoords] = useState({
-    lat: 10.1935,
-    lng: 122.8586
+    lat: 10.176861,
+    lng: 122.858419
   });
   const [geoQuery, setGeoQuery] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
@@ -53,11 +53,11 @@ const DeliveryAreasMap = () => {
 
   const station = data?.station || {
     name: "Aqua Fabz Station",
-    address: "Binalbagan",
-    barangay: "Brgy. Poblacion",
+    address: "Crossing Pag Asa, Brgy. Enclaro, Binalbagan, Negros Occidental",
+    barangay: "Brgy. Enclaro",
     contact: "0917-555-0148",
-    lat: 10.1935,
-    lng: 122.8586
+    lat: 10.176861,
+    lng: 122.858419
   };
   const locations = data?.locations || [];
   const allBarangays = data?.allBarangays || [];
@@ -66,11 +66,11 @@ const DeliveryAreasMap = () => {
   const openEditStation = () => {
     setStationName(station.name || "Aqua Fabz Water Refilling Station");
     setStationAddress(station.address || "");
-    setStationBarangay(station.barangay || "Brgy. Poblacion");
+    setStationBarangay(station.barangay || "Brgy. Enclaro");
     setStationContact(station.contact || "");
     setPickedStationCoords({
-      lat: Number(station.lat || 10.1935),
-      lng: Number(station.lng || 122.8586)
+      lat: Number(station.lat || 10.176861),
+      lng: Number(station.lng || 122.858419)
     });
     setGeoQuery("");
     setGeoStatus("");
@@ -384,7 +384,7 @@ const DeliveryAreasMap = () => {
         </form>
       )}
 
-      {loading || !data ? (
+      {!editingStation && (loading || !data ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           Loading delivery area map...
         </div>
@@ -537,7 +537,7 @@ const DeliveryAreasMap = () => {
             </div>
           </div>
         </div>
-      )}
+      ))}
     </div>
   );
 };

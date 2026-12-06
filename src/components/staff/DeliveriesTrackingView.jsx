@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Calendar, Check, CheckCircle2, Compass, Edit2, Link2, MapPin, Package, Plus, Printer, Route, Truck, XCircle } from "lucide-react";
 import { apiFetch, formatCurrency, formatDateTime } from "../../lib/api";
 import { formatDistance, optimizeDeliveryRoute } from "../../lib/routeOptimizer";
-import { LocationMap } from "../LocationMap";
+import { LocationMap } from "../common/LocationMap";
 
 const VEHICLE_PRESETS = [
   "Tricycle",

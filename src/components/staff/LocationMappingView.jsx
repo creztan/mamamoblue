@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapPin, Plus, Trash2 } from "lucide-react";
+import { MapPin, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
-import { LocationMap } from "../LocationMap";
-import { BinalbaganPlaceSearch } from "../BinalbaganPlaceSearch";
+import { LocationMap } from "../common/LocationMap";
+import { BinalbaganPlaceSearch } from "../common/BinalbaganPlaceSearch";
 const LocationMappingView = ({
   initialCustomerId = null
 }) => {
@@ -17,6 +17,7 @@ const LocationMappingView = ({
   const [barangay, setBarangay] = useState("Brgy. Poblacion");
   const [landmark, setLandmark] = useState("");
   const [isPrimary, setIsPrimary] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [pickedCoords, setPickedCoords] = useState({
     lat: 10.1935,
     lng: 122.8586
@@ -78,8 +79,8 @@ const LocationMappingView = ({
   const handleSelectBinalbaganPlace = (place) => {
     setPickedCoords({ lat: place.lat, lng: place.lng });
     if (place.barangay) setBarangay(place.barangay);
-    if (!address.trim()) setAddress(place.address || place.name);
-    setGeoStatus(`Located "${place.name}" in Binalbagan. Drag the blue pin or click the map to fine-tune.`);
+    setAddress(place.address || place.name);
+    setGeoStatus(`Located "${place.name}" in Binalbagan. Address auto-filled. Drag the blue pin or click map to fine-tune.`);
   };
   const resetForm = () => {
     setEditingLoc(null);
@@ -88,6 +89,7 @@ const LocationMappingView = ({
     setBarangay("Brgy. Poblacion");
     setLandmark("");
     setIsPrimary(false);
+    setPrivacyConsent(false);
     setPickedCoords({ lat: station?.lat || 10.1935, lng: station?.lng || 122.8586 });
   };
   const handleSaveLocation = async (e) => {
@@ -95,6 +97,10 @@ const LocationMappingView = ({
     if (!selectedCustomer) return;
     setError("");
     setSuccess("");
+    if (!editingLoc && !privacyConsent) {
+      setError("Please confirm customer consent for storing geolocation and address data (RA 10173).");
+      return;
+    }
     try {
       if (editingLoc) {
         await apiFetch(`/api/locations/${editingLoc.id}`, {
@@ -338,6 +344,27 @@ const LocationMappingView = ({
   />
               Set as primary delivery address
             </label>
+
+            <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3 text-xs text-slate-700 space-y-2">
+              <div className="flex items-start gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-sky-700 mt-0.5" />
+                <p className="leading-relaxed">
+                  <strong className="text-slate-900">Geolocation Privacy (RA 10173):</strong> Exact map coordinates are stored exclusively for driver routing and order fulfillment and are never shared publicly.
+                </p>
+              </div>
+              {!editingLoc && (
+                <label className="flex items-start gap-2 pt-0.5 cursor-pointer text-[11px] font-medium text-slate-800">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={privacyConsent}
+                    onChange={(e) => setPrivacyConsent(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 text-sky-600"
+                  />
+                  <span>Customer consented to saving their delivery GPS coordinates and address.</span>
+                </label>
+              )}
+            </div>
 
             <button
     type="submit"

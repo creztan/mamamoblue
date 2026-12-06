@@ -1,5 +1,5 @@
 import { Printer, X } from "lucide-react";
-import { formatCurrency, formatDateTime } from "../lib/api";
+import { formatCurrency, formatDateTime } from "../../lib/api";
 const ReceiptModal = ({ receipt, onClose }) => {
   if (!receipt) return null;
   const titleMap = {
@@ -33,7 +33,7 @@ const ReceiptModal = ({ receipt, onClose }) => {
               AQUA FABZ WATER REFILLING STATION
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              Rizal St., Brgy. Poblacion, Binalbagan, Negros Occidental
+              Crossing Pag Asa, Brgy. Enclaro, Binalbagan, Negros Occidental
             </p>
             <p className="text-xs text-slate-600">Contact: 0917-555-0148</p>
             <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-800">

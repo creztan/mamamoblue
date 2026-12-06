@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import { apiFetch } from "../../lib/api";
-import { LocationMap } from "../LocationMap";
-import { BinalbaganPlaceSearch } from "../BinalbaganPlaceSearch";
+import { LocationMap } from "../common/LocationMap";
+import { BinalbaganPlaceSearch } from "../common/BinalbaganPlaceSearch";
 
 const QuickLocationPinModal = ({
   open,

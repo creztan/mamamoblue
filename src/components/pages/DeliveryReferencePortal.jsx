@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Printer, Route, Truck } from "lucide-react";
-import { apiFetch, formatCurrency, formatDateTime } from "../lib/api";
-import { formatDistance, optimizeDeliveryRoute } from "../lib/routeOptimizer";
-import { LocationMap } from "./LocationMap";
+import { apiFetch, formatCurrency, formatDateTime } from "../../lib/api";
+import { formatDistance, optimizeDeliveryRoute } from "../../lib/routeOptimizer";
+import { LocationMap } from "../common/LocationMap";
 const DeliveryReferencePortal = ({
   initialToken = null,
   onBack,
@@ -374,8 +374,8 @@ const DeliveryReferencePortal = ({
 
                   <div className="no-print">
                     <LocationMap
-    centerLat={selectedDelivery.lat || station?.lat || 10.1935}
-    centerLng={selectedDelivery.lng || station?.lng || 122.8586}
+    centerLat={selectedDelivery.lat || station?.lat || 10.176861}
+    centerLng={selectedDelivery.lng || station?.lng || 122.858419}
     zoom={15}
     pins={mapPins}
     routes={mapRoutes}

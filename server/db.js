@@ -28,8 +28,8 @@ const STATION_INFO = {
   name: "Aqua Fabz Water Refilling Station",
   tagline: "Pure, Safe, and Affordable Water for Every Binalbagan Household",
   branch_name: "Main Station & Bottling Facility",
-  address: "Rizal St., Brgy. Poblacion, Binalbagan, Negros Occidental",
-  barangay: "Brgy. Poblacion",
+  address: "Crossing Pag Asa, Brgy. Enclaro, Binalbagan, Negros Occidental",
+  barangay: "Brgy. Enclaro",
   city: "Binalbagan",
   province: "Negros Occidental",
   contact: "0917-555-0148",
@@ -42,8 +42,8 @@ const STATION_INFO = {
   default_container_deposit: 200.00,
   tax_rate_percent: 0.00,
   water_source_description: "Deep Well with Multi-Stage 16-Stage Reverse Osmosis & UV Sterilization",
-  lat: 10.1935,
-  lng: 122.8586
+  lat: 10.176861,
+  lng: 122.858419
 };
 
 function generateId(prefix = "id") {
@@ -351,7 +351,8 @@ const DDL_STATEMENTS = [
     estimated_delivery_time VARCHAR(50) DEFAULT NULL,
     delivered_at VARCHAR(64) DEFAULT NULL,
     containers_to_return_count INT NOT NULL DEFAULT 0,
-    containers_returned_count INT DEFAULT NULL
+    containers_returned_count INT DEFAULT NULL,
+    share_token VARCHAR(64) DEFAULT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS order_items (
     id VARCHAR(64) PRIMARY KEY,
@@ -476,12 +477,20 @@ let initPromise = null;
 async function runInitDatabase() {
   if (DB_DRIVER === "mysql") {
     const targetHost = String(process.env.DB_HOST || dbConfig.mysql?.host || "127.0.0.1").trim().toLowerCase();
+    const targetPort = Number(process.env.DB_PORT || dbConfig.mysql?.port || 3306);
     const isLocalHost = targetHost === "127.0.0.1" || targetHost === "localhost";
     try {
       await getMysqlPool().query("SELECT 1");
     } catch (err) {
-      if (isCloudPreview && isLocalHost) {
-        console.warn("No MySQL server available in cloud preview; falling back to SQLite for preview.");
+      const isConnRefused =
+        err?.code === "ECONNREFUSED" ||
+        err?.code === "ETIMEDOUT" ||
+        err?.errno === -4078 ||
+        String(err?.message || "").includes("ECONNREFUSED");
+      if ((isCloudPreview && isLocalHost) || (isLocalHost && isConnRefused && process.env.DB_REQUIRE_MYSQL !== "true")) {
+        console.warn(
+          `[Aqua Fabz] MySQL (${targetHost}:${targetPort}) is not running (${err?.code || "ECONNREFUSED"}). Using built-in SQLite (data/aqua_fabz.db). Start MySQL in XAMPP Control Panel if you want phpMyAdmin/MySQL.`
+        );
         if (mysqlPool) {
           await mysqlPool.end().catch(() => {});
           mysqlPool = null;
@@ -518,6 +527,10 @@ async function runInitDatabase() {
     const maxCapCol = await db.get("SHOW COLUMNS FROM users LIKE 'max_load_capacity'");
     if (!maxCapCol) {
       await db.exec("ALTER TABLE users ADD COLUMN max_load_capacity INT NOT NULL DEFAULT 10 AFTER min_load_capacity");
+    }
+    const shareTokenCol = await db.get("SHOW COLUMNS FROM orders LIKE 'share_token'");
+    if (!shareTokenCol) {
+      await db.exec("ALTER TABLE orders ADD COLUMN share_token VARCHAR(64) DEFAULT NULL");
     }
   } else {
     const sqlite = openSqliteDatabase();
@@ -616,11 +629,45 @@ async function runInitDatabase() {
     if (!userCols.some((c) => c.name === "max_load_capacity")) {
       sqlite.exec("ALTER TABLE users ADD COLUMN max_load_capacity INTEGER NOT NULL DEFAULT 10");
     }
+    const orderCols = sqlite.prepare("PRAGMA table_info(orders)").all();
+    if (!orderCols.some((c) => c.name === "share_token")) {
+      sqlite.exec("ALTER TABLE orders ADD COLUMN share_token VARCHAR(64) DEFAULT NULL");
+    }
   }
 
   const pinsCleared = await db.get("SELECT meta_value FROM app_meta WHERE meta_key = 'pins_cleared_v1'");
   if (!pinsCleared) {
     await db.upsertMeta("pins_cleared_v1", "1");
+  }
+
+  const stationMigrated = await db.get("SELECT meta_value FROM app_meta WHERE meta_key = 'station_enclaro_v1'");
+  if (!stationMigrated) {
+    const existingSetting = await db.get("SELECT id, address FROM settings WHERE id = 'set_station_main'");
+    if (existingSetting && (!existingSetting.address || /rizal st|poblacion/i.test(existingSetting.address))) {
+      await db.run(
+        `UPDATE settings
+         SET address = ?, barangay = ?, city = ?, province = ?, coordinates_json = ?
+         WHERE id = 'set_station_main'`,
+        [
+          STATION_INFO.address,
+          STATION_INFO.barangay,
+          STATION_INFO.city,
+          STATION_INFO.province,
+          JSON.stringify({ lat: STATION_INFO.lat, lng: STATION_INFO.lng })
+        ]
+      );
+    }
+    await db.upsertMeta("station_enclaro_v1", "1");
+  }
+
+  const ordersMissingToken = await db.all(
+    "SELECT id FROM orders WHERE share_token IS NULL OR TRIM(share_token) = ''"
+  );
+  for (const row of ordersMissingToken) {
+    await db.run("UPDATE orders SET share_token = ? WHERE id = ?", [
+      crypto.randomBytes(12).toString("hex"),
+      row.id
+    ]);
   }
 }
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Download, FileSpreadsheet, Printer } from "lucide-react";
+import { Download, FileSpreadsheet, Printer, ShieldCheck } from "lucide-react";
 import { apiFetch, exportRowsToCsv, formatCurrency } from "../../lib/api";
+
 const REPORT_TYPES = [
   { id: "sales", label: "Sales Report" },
   { id: "inventory", label: "Inventory Report" },
@@ -14,6 +15,7 @@ const REPORT_TYPES = [
   { id: "locations", label: "Customer Locations Report" },
   { id: "compliance", label: "Water Quality & Compliance Logs" }
 ];
+
 const ReportsView = () => {
   const [reportType, setReportType] = useState("sales");
   const [startDate, setStartDate] = useState("");
@@ -21,10 +23,13 @@ const ReportsView = () => {
   const [rows, setRows] = useState(null);
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState("");
+  const [printNotice, setPrintNotice] = useState("");
   const [loading, setLoading] = useState(false);
+
   const generateReport = async (e) => {
     e.preventDefault();
     setError("");
+    setPrintNotice("");
     if (startDate && endDate && endDate < startDate) {
       setError("Invalid date range: end date cannot be earlier than start date.");
       return;
@@ -45,21 +50,49 @@ const ReportsView = () => {
       setLoading(false);
     }
   };
+
   const columns = rows && rows.length > 0 ? Object.keys(rows[0]) : [];
   const selectedLabel = REPORT_TYPES.find((r) => r.id === reportType)?.label || "Generated Report";
+  const periodText = startDate || endDate
+    ? `Period: ${startDate || "Beginning"} to ${endDate || "Present"}`
+    : "All recorded entries";
+
   const formatCell = (col, val) => {
     if (typeof val === "number" && /amount|total|price|paid|collected/i.test(col)) {
       return formatCurrency(val);
     }
     return String(val ?? "\u2014");
   };
+
+  const handlePrintTable = () => {
+    setPrintNotice("");
+    let printOpened = false;
+    const onBeforePrint = () => {
+      printOpened = true;
+    };
+    window.addEventListener("beforeprint", onBeforePrint, { once: true });
+    window.print();
+    setTimeout(() => {
+      window.removeEventListener("beforeprint", onBeforePrint);
+      if (!printOpened && window.self !== window.top) {
+        setPrintNotice(
+          "Your browser blocked printing inside this embedded preview window. Open the app directly in a new browser tab to print."
+        );
+      }
+    }, 400);
+  };
+
   return <div className="space-y-6">
       <div className="no-print">
         <h1 className="font-display text-2xl font-bold text-slate-900">
           Reports
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Pick a report and date range, then print the table or download CSV.
+          Pick a report and date range, then print the table or download a file.
+        </p>
+        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-500">
+          <ShieldCheck className="h-3.5 w-3.5 text-sky-700 shrink-0" />
+          Data Minimization (RA 10173): General reports and CSV exports show barangay areas only and omit phone numbers, emails, street addresses, and exact GPS coordinates.
         </p>
       </div>
 
@@ -122,19 +155,25 @@ const ReportsView = () => {
         </div>
       </form>
 
+      {printNotice && (
+        <div className="no-print rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          {printNotice}
+        </div>
+      )}
+
       {rows !== null && <div className="print-area print-table-only rounded-xl border border-slate-200 bg-white overflow-hidden">
+
           <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
                 Aqua Fabz Water Refilling Station — {selectedLabel}
               </h2>
               <p className="text-xs text-slate-500">
-                {startDate || endDate ? `Period: ${startDate || "Beginning"} to ${endDate || "Present"}` : "All recorded entries"}{" "}
-                · {rows.length} record{rows.length === 1 ? "" : "s"}
+                {periodText} · {rows.length} record{rows.length === 1 ? "" : "s"}
               </p>
             </div>
 
-            {rows.length > 0 && <div className="no-print flex items-center gap-2">
+            {rows.length > 0 && <div className="no-print flex flex-wrap items-center gap-2">
                 <button
     type="button"
     onClick={() => exportRowsToCsv(`aqua-fabz-${reportType}-report.csv`, rows)}
@@ -145,7 +184,7 @@ const ReportsView = () => {
                 </button>
                 <button
     type="button"
-    onClick={() => window.print()}
+    onClick={handlePrintTable}
     className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
   >
                   <Printer className="h-3.5 w-3.5" />

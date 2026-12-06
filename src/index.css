@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 
 @layer base {
   :root {
@@ -25,11 +24,6 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-.leaflet-container {
-  font-family: var(--font-sans);
-  z-index: 1;
 }
 
 .sidebar-scroll {
@@ -62,14 +56,23 @@
 
 @media print {
   @page {
-    margin: 12mm;
+    margin: 0;
   }
-  html,
-  body {
+  html {
     background: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 12mm !important;
+    height: auto !important;
+    overflow: visible !important;
   }
   .no-print {
     display: none !important;
@@ -78,6 +81,7 @@
     display: block !important;
   }
   .print-area {
+    display: block !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -87,22 +91,31 @@
     max-width: 100% !important;
     overflow: visible !important;
   }
+  .print-table-only > :not(.print-table-wrap) {
+    display: none !important;
+  }
   .print-table-wrap {
     overflow: visible !important;
+    width: 100% !important;
   }
   .print-table-only table {
     width: 100% !important;
     border-collapse: collapse !important;
     font-size: 11px !important;
+    table-layout: auto !important;
   }
   .print-table-only thead {
     display: table-header-group;
+  }
+  .print-table-only tfoot {
+    display: table-row-group;
   }
   .print-table-only th,
   .print-table-only td {
     border: 1px solid #cbd5e1 !important;
     padding: 6px 8px !important;
     white-space: normal !important;
+    word-break: break-word !important;
   }
   .print-table-only th {
     background-color: #f8fafc !important;

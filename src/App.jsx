@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { APIProvider } from "@vis.gl/react-google-maps";
 import {
   Activity,
   BarChart3,
@@ -25,10 +26,10 @@ import {
   X
 } from "lucide-react";
 import { apiFetch, getToken, setToken } from "./lib/api";
-import { LandingPage } from "./components/LandingPage";
-import { LoginView } from "./components/LoginView";
-import { DeliveryReferencePortal } from "./components/DeliveryReferencePortal";
-import { AccountSettingsView } from "./components/AccountSettingsView";
+import { LandingPage } from "./components/pages/LandingPage";
+import { LoginView } from "./components/pages/LoginView";
+import { DeliveryReferencePortal } from "./components/pages/DeliveryReferencePortal";
+import { AccountSettingsView } from "./components/pages/AccountSettingsView";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { SalesMonitoring } from "./components/admin/SalesMonitoring";
 import { DeliveryAreasMap } from "./components/admin/DeliveryAreasMap";
@@ -104,6 +105,8 @@ const getDefaultTabForRole = (role) => {
   if (role === "Driver") return "driver-deliveries";
   return "staff-home";
 };
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
+
 function App() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -117,6 +120,12 @@ function App() {
   const [selectedOrderCustomerId, setSelectedOrderCustomerId] = useState(null);
   const [selectedSaleCustomerId, setSelectedSaleCustomerId] = useState(null);
   const [selectedContainerCustomerId, setSelectedContainerCustomerId] = useState(null);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  useEffect(() => {
+    const onQuotaExceeded = () => setMapsQuotaExceeded(true);
+    window.addEventListener("gmp-quota-exceeded", onQuotaExceeded);
+    return () => window.removeEventListener("gmp-quota-exceeded", onQuotaExceeded);
+  }, []);
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, "");
     if (hash.startsWith("delivery-reference")) {
@@ -203,49 +212,99 @@ function App() {
     setLoginViewMode(false);
     window.location.hash = "";
   };
+  const wrapWithMapsProvider = (content) => {
+    const banner = mapsQuotaExceeded ? (
+      <div className="no-print bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+        <span>
+          Google Maps Platform quota reached. If you are the app owner, visit{" "}
+          <a
+            href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline font-semibold text-amber-950 hover:text-amber-800"
+          >
+            maps developer site
+          </a>{" "}
+          for instructions to update your account.
+        </span>
+      </div>
+    ) : null;
+
+    const wrapped = (
+      <>
+        {banner}
+        {content}
+      </>
+    );
+
+    if (!GOOGLE_MAPS_API_KEY) {
+      return wrapped;
+    }
+
+    return (
+      <APIProvider
+        apiKey={GOOGLE_MAPS_API_KEY}
+        libraries={["marker"]}
+        language="en"
+        region="PH"
+      >
+        {wrapped}
+      </APIProvider>
+    );
+  };
+
   if (!authChecked) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+    return wrapWithMapsProvider(
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
         Loading Aqua Fabz Management System...
-      </div>;
+      </div>
+    );
   }
   if (deliveryPortalMode) {
-    return <DeliveryReferencePortal
-      initialToken={deliveryPortalToken}
-      onBack={() => {
-        setDeliveryPortalMode(false);
-        setDeliveryPortalToken(null);
-        window.location.hash = user ? activeTab : loginViewMode ? "login" : "";
-      }}
-      backLabel={user ? "Back to Workspace" : "Back to Home"}
-    />;
+    return wrapWithMapsProvider(
+      <DeliveryReferencePortal
+        initialToken={deliveryPortalToken}
+        onBack={() => {
+          setDeliveryPortalMode(false);
+          setDeliveryPortalToken(null);
+          window.location.hash = user ? activeTab : loginViewMode ? "login" : "";
+        }}
+        backLabel={user ? "Back to Workspace" : "Back to Home"}
+      />
+    );
   }
   if (!user) {
     if (loginViewMode) {
-      return <LoginView
-        onLoginSuccess={handleLoginSuccess}
+      return wrapWithMapsProvider(
+        <LoginView
+          onLoginSuccess={handleLoginSuccess}
+          onOpenDeliveryPortal={() => {
+            setDeliveryPortalToken(null);
+            setDeliveryPortalMode(true);
+            window.location.hash = "delivery-reference";
+          }}
+          onBackToLanding={() => {
+            setLoginViewMode(false);
+            window.location.hash = "";
+          }}
+        />
+      );
+    }
+    return wrapWithMapsProvider(
+      <LandingPage
+        onOpenLogin={() => {
+          setLoginViewMode(true);
+          window.location.hash = "login";
+          window.scrollTo({ top: 0 });
+        }}
         onOpenDeliveryPortal={() => {
           setDeliveryPortalToken(null);
           setDeliveryPortalMode(true);
           window.location.hash = "delivery-reference";
+          window.scrollTo({ top: 0 });
         }}
-        onBackToLanding={() => {
-          setLoginViewMode(false);
-          window.location.hash = "";
-        }}
-      />;
-    }
-    return <LandingPage
-      onOpenLogin={() => {
-        setLoginViewMode(true);
-        window.location.hash = "login";
-        window.scrollTo({ top: 0 });
-      }}
-      onOpenDeliveryPortal={() => {
-        setDeliveryPortalToken(null);
-        setDeliveryPortalMode(true);
-        window.location.hash = "delivery-reference";
-      }}
-    />;
+      />
+    );
   }
   const navItems = user.role === "Administrator" ? ADMIN_NAV : user.role === "Driver" ? DRIVER_NAV : STAFF_NAV;
   const currentTab = activeTab || getDefaultTabForRole(user.role);
@@ -392,7 +451,8 @@ function App() {
         /> : <StaffOverview onNavigate={navigate} />;
     }
   };
-  return <div className="min-h-screen bg-slate-50 flex print:block print:min-h-0 print:bg-white">
+  return wrapWithMapsProvider(
+    <div className="min-h-screen bg-slate-50 flex print:block print:min-h-0 print:bg-white">
       {
     /* Desktop Sidebar */
   }
@@ -572,7 +632,8 @@ function App() {
           {renderMainContent()}
         </main>
       </div>
-    </div>;
+    </div>
+  );
 }
 export {
   App as default

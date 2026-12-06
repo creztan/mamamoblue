@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Droplets, MapPin, Phone, Truck } from "lucide-react";
-import { apiFetch, formatCurrency } from "../lib/api";
-import stationPhoto from "../assets/images/aqua_fabz_3d_station_1795626215366.jpg";
+import { apiFetch, formatCurrency } from "../../lib/api";
+import stationPhoto from "../../assets/images/aqua_fabz_3d_station_1795626215366.jpg";
 
 const LandingPage = ({ onOpenLogin, onOpenDeliveryPortal }) => {
   const [overview, setOverview] = useState(null);
@@ -32,10 +32,10 @@ const LandingPage = ({ onOpenLogin, onOpenDeliveryPortal }) => {
 
   const station = overview?.station || {
     name: "Aqua Fabz Water Refilling Station",
-    address: "Rizal St., Brgy. Poblacion, Binalbagan, Negros Occidental",
+    address: "Crossing Pag Asa, Brgy. Enclaro, Binalbagan, Negros Occidental",
     contact: "0917-555-0148",
-    lat: 10.1935,
-    lng: 122.8586
+    lat: 10.176861,
+    lng: 122.858419
   };
 
   const products = overview?.products || [];
@@ -94,16 +94,17 @@ const LandingPage = ({ onOpenLogin, onOpenDeliveryPortal }) => {
             >
               Features
             </button>
+          </nav>
+
+          <div className="flex items-center gap-4 shrink-0">
             <button
               type="button"
               onClick={onOpenDeliveryPortal}
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
             >
+              <Truck className="h-3.5 w-3.5 text-sky-600" />
               Delivery Sheet
             </button>
-          </nav>
-
-          <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={onOpenLogin}
@@ -149,10 +150,10 @@ const LandingPage = ({ onOpenLogin, onOpenDeliveryPortal }) => {
                 <button
                   type="button"
                   onClick={onOpenDeliveryPortal}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800 hover:text-sky-700 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-sky-700 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Truck className="h-4 w-4 text-sky-600" />
                   Open Delivery Sheet
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
