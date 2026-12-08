@@ -58,7 +58,20 @@
   @page {
     margin: 0;
   }
-  html, body {
+  @page report-table {
+    size: auto;
+    margin: 4mm;
+  }
+  html {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body {
     background: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
@@ -66,6 +79,12 @@
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
+  }
+  body:has(.print-table-only),
+  body.printing-report {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
   }
   .no-print {
     display: none !important;
@@ -87,23 +106,38 @@
     overflow: visible !important;
   }
   .print-table-only {
-    display: block !important;
+    page: report-table;
+    display: inline-block !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
+    overflow: visible !important;
   }
   .print-table-wrap {
     overflow: visible !important;
-    width: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
   }
   .print-table-only table {
-    width: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
     border-collapse: collapse !important;
-    font-size: 11px !important;
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
     table-layout: auto !important;
+    margin: 0 !important;
+  }
+  .print-table-only table[data-print-density="compact"] {
+    font-size: 8.5px !important;
+  }
+  .print-table-only table[data-print-density="dense"] {
+    font-size: 7.5px !important;
   }
   .print-table-only thead {
     display: table-header-group;
@@ -114,9 +148,18 @@
   .print-table-only th,
   .print-table-only td {
     border: 1px solid #cbd5e1 !important;
-    padding: 6px 8px !important;
+    padding: 3.5px 5px !important;
     white-space: normal !important;
-    word-break: break-word !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  .print-table-only table[data-print-density="compact"] th,
+  .print-table-only table[data-print-density="compact"] td {
+    padding: 3px 4px !important;
+  }
+  .print-table-only table[data-print-density="dense"] th,
+  .print-table-only table[data-print-density="dense"] td {
+    padding: 2.5px 3.5px !important;
   }
   .print-table-only th {
     background-color: #f8fafc !important;

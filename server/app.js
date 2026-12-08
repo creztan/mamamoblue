@@ -1,5 +1,6 @@
 import express from "express";
 import crypto from "crypto";
+import fs from "fs";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import {
@@ -3873,15 +3874,24 @@ app.use("/api", (err, _req, res, _next) => {
 async function startServer() {
   await initDatabase();
 
-  const vite = await createViteServer({
-    server: { middlewareMode: true },
-    appType: "spa"
-  });
-  app.use(vite.middlewares);
+  const distDir = path.resolve(process.cwd(), "dist");
+  const distIndex = path.join(distDir, "index.html");
+  if (process.env.NODE_ENV === "production" && fs.existsSync(distIndex)) {
+    app.use(express.static(distDir));
+    app.get("*", (_req, res) => {
+      res.sendFile(distIndex);
+    });
+  } else {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: "spa"
+    });
+    app.use(vite.middlewares);
 
-  app.get("*", (_req, res) => {
-    res.sendFile(path.resolve(process.cwd(), "index.html"));
-  });
+    app.get("*", (_req, res) => {
+      res.sendFile(path.resolve(process.cwd(), "index.html"));
+    });
+  }
 
   const PORT = 3000;
   app.listen(PORT, "0.0.0.0", () => {

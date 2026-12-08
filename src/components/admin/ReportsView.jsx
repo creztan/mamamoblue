@@ -64,16 +64,28 @@ const ReportsView = () => {
     return String(val ?? "\u2014");
   };
 
+  const printDensity = columns.length >= 9 ? "dense" : columns.length >= 7 ? "compact" : "normal";
+
   const handlePrintTable = () => {
     setPrintNotice("");
     let printOpened = false;
+    const cleanup = () => {
+      document.body.classList.remove("printing-report");
+    };
     const onBeforePrint = () => {
       printOpened = true;
     };
+    const onAfterPrint = () => {
+      cleanup();
+    };
+    document.body.classList.add("printing-report");
     window.addEventListener("beforeprint", onBeforePrint, { once: true });
+    window.addEventListener("afterprint", onAfterPrint, { once: true });
     window.print();
     setTimeout(() => {
       window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+      cleanup();
       if (!printOpened && window.self !== window.top) {
         setPrintNotice(
           "Your browser blocked printing inside this embedded preview window. Open the app directly in a new browser tab to print."
@@ -82,7 +94,7 @@ const ReportsView = () => {
     }, 400);
   };
 
-  return <div className="space-y-6">
+  return <div className="space-y-6 print:space-y-0">
       <div className="no-print">
         <h1 className="font-display text-2xl font-bold text-slate-900">
           Reports
@@ -229,7 +241,7 @@ const ReportsView = () => {
           {rows.length === 0 ? <div className="no-print p-8 text-center text-sm text-slate-500">
               No records found for this report and date range.
             </div> : <div className="print-table-wrap overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table data-print-density={printDensity} className="w-full text-left text-xs">
                 <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                   <tr>
                     {columns.map((col) => <th key={col} className="px-4 py-3 font-semibold capitalize whitespace-nowrap">
